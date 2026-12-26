@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.services.palette import get_palette
 
 
 @pytest.fixture(scope="module")
@@ -73,3 +74,9 @@ def test_unknown_ids_return_404(client, path, detail):
 
 def test_non_integer_id_is_rejected(client):
     assert client.get("/colors/pink").status_code == 422
+
+
+def test_palette_is_loaded_at_startup():
+    get_palette.cache_clear()
+    with TestClient(app):
+        assert get_palette.cache_info().currsize == 1

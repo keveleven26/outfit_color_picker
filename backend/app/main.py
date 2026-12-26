@@ -1,8 +1,17 @@
+from contextlib import asynccontextmanager
+
 from fastapi import Depends, FastAPI, HTTPException
 
 from app.services.palette import Combination, Palette, WadaColor, get_palette
 
-app = FastAPI(title="Outfit Colors API")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    get_palette()  # load the palette and compute its LAB values before serving
+    yield
+
+
+app = FastAPI(title="Outfit Colors API", lifespan=lifespan)
 
 
 @app.get("/health")

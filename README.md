@@ -2,7 +2,7 @@
 
 Pick outfit colors based on *A Dictionary of Color Combinations* (Haishoku Soukan) by the artist and designer Sanzo Wada.
 
-The project is currently a FastAPI backend that serves the book's 159 colors and 348 combinations of two, three or four colors. Matching colors from an outfit is not built yet; the color conversion and distance helpers for it are in `backend/app/services/colors.py`.
+The project is currently a FastAPI backend that serves the book's 159 colors and 348 combinations of two, three or four colors. It can also find the Wada colors closest to any hex color. Picking colors out of an outfit photo is not built yet.
 
 ## Getting started
 
@@ -33,6 +33,7 @@ The API runs at <http://localhost:8000>, with interactive docs at <http://localh
 | --- | --- |
 | `GET /health` | Service status |
 | `GET /colors` | All colors |
+| `GET /colors/nearest?hex={hex}&n={n}` | The `n` colors closest to a hex color, nearest first |
 | `GET /colors/{color_id}` | One color |
 | `GET /colors/{color_id}/combinations` | Every combination that includes the color |
 | `GET /combinations/{volume}/{combo_id}` | One combination and its colors |
@@ -53,6 +54,16 @@ For example, `GET /colors/0` returns:
 }
 ```
 
+### Finding the nearest colors
+
+`hex` is a 6-digit hex color. Leave off the `#`, or encode it as `%23`. `n` is optional and defaults to 3. Invalid values return a 422.
+
+```sh
+curl "http://localhost:8000/colors/nearest?hex=3a6ea5&n=1"
+```
+
+Each result has a `color`, in the same format as above, and a `delta_e`, its CIEDE2000 distance from your color. Lower is closer, and 0 is an exact match. Here the closest color is Blue (`#006eb8`), with a `delta_e` of about 3.36.
+
 ## Tests
 
 ```sh
@@ -67,7 +78,7 @@ backend/
 │   ├── main.py               # API routes
 │   ├── data/wada_v1.json     # Colors and the combinations they belong to
 │   └── services/
-│       ├── palette.py        # Loads the data and looks up colors and combinations
+│       ├── palette.py        # Loads the data, looks up and matches colors
 │       └── colors.py         # Hex to CIELAB conversion and color difference
 ├── tests/
 ├── Dockerfile

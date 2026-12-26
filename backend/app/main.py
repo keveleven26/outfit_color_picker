@@ -1,8 +1,16 @@
 from contextlib import asynccontextmanager
+from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Query
 
-from app.services.palette import Combination, Palette, WadaColor, get_palette
+from app.services.palette import (
+    HEX_PATTERN,
+    ColorMatch,
+    Combination,
+    Palette,
+    WadaColor,
+    get_palette,
+)
 
 
 @asynccontextmanager
@@ -22,6 +30,16 @@ def health():
 @app.get("/colors", response_model=list[WadaColor])
 def list_colors(palette: Palette = Depends(get_palette)):
     return palette.colors
+
+
+# Must stay above /colors/{color_id}, which would otherwise capture "nearest"
+@app.get("/colors/nearest", response_model=list[ColorMatch])
+def nearest_colors(
+    hex: Annotated[str, Query(pattern=HEX_PATTERN.pattern)],
+    n: Annotated[int, Query(ge=1)] = 3,
+    palette: Palette = Depends(get_palette),
+):
+    return palette.nearest_colors(hex, n)
 
 
 @app.get("/colors/{color_id}", response_model=WadaColor)

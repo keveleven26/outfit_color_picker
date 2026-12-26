@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from app.services.colors import delta_e, hex_to_lab
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
-HEX_PATTERN = re.compile(r"#?[0-9a-fA-F]{6}")
+HEX_PATTERN = re.compile(r"^#?[0-9a-fA-F]{6}$")
 
 
 class WadaColor(BaseModel):

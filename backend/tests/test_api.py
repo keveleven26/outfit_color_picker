@@ -80,3 +80,36 @@ def test_palette_is_loaded_at_startup():
     get_palette.cache_clear()
     with TestClient(app):
         assert get_palette.cache_info().currsize == 1
+
+
+def test_nearest_colors(client):
+    response = client.get("/colors/nearest", params={"hex": "#3a6ea5"})
+    assert response.status_code == 200
+    matches = response.json()
+    assert [m["color"]["name"] for m in matches] == [
+        "Blue",
+        "Helvetia Blue",
+        "Olympic Blue",
+    ]
+    assert matches[0]["delta_e"] == pytest.approx(3.36, abs=0.01)
+
+
+def test_nearest_colors_without_hash_and_with_n(client):
+    response = client.get("/colors/nearest?hex=3a6ea5&n=1")
+    assert response.status_code == 200
+    assert [m["color"]["name"] for m in response.json()] == ["Blue"]
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {},
+        {"hex": "#fff"},
+        {"hex": "pink"},
+        {"hex": "3a6ea5\n"},
+        {"hex": "3a6ea5", "n": 0},
+        {"hex": "3a6ea5", "n": "many"},
+    ],
+)
+def test_nearest_colors_rejects_invalid_params(client, params):
+    assert client.get("/colors/nearest", params=params).status_code == 422
